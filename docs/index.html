@@ -35,6 +35,7 @@ p{margin:0 0 14px}.note{color:var(--soft);font-size:16px}
 #cards li{align-items:center;gap:12px}
 details{border-top:1px solid #3a442f;margin:0 0 20px}summary{padding:12px 0;font-weight:700;cursor:pointer;min-height:48px}dl{margin:0}dt{font-weight:700;color:var(--moon)}dd{margin:0 0 12px}
 button:disabled{opacity:.4}#q{font:600 28px/1.2 Grenze,Georgia,serif;min-height:68px}#card{background:var(--field);border-radius:12px;padding:18px;min-height:116px;font:600 26px/1.2 Grenze,Georgia,serif;display:grid;align-items:center}#allq{margin-top:24px}#qlist h3{margin:14px 0 4px;color:var(--moon);font-size:18px}#qlist ul{margin:0;padding-left:20px}#qlist li{margin-bottom:6px}
+.vol{margin:0 0 12px}.vol output{float:right;color:var(--moon);font-weight:700}.vol input{display:block;width:100%;height:44px;margin:0;accent-color:var(--moon)}
 #skip{min-height:170px;font-size:30px;margin-bottom:56px}
 #clock{font:600 100px/1 Grenze,Georgia,serif;color:var(--moon);font-variant-numeric:tabular-nums;margin:8px 0 20px}
 </style></head><body>
@@ -51,7 +52,8 @@ button:disabled{opacity:.4}#q{font:600 28px/1.2 Grenze,Georgia,serif;min-height:
 <p>Połóżcie obok znaczniki tych postaci. Potasujcie karty, dajcie każdemu 1 zakrytą, a 3 połóżcie zakryte na środku. Każdy ogląda swoją i odkłada ją zakrytą tak, aby wszyscy mogli jej dosięgnąć.</p>
 <div class="two"><label>Czas na ruch<select id="gap"><option value="5">5 sekund</option><option value="7">7 sekund</option><option value="10" selected>10 sekund</option><option value="15">15 sekund</option></select></label>
 <label>Dyskusja<select id="mins"><option value="3">3 minuty</option><option value="5">5 minut</option><option value="10" selected>10 minut</option></select></label></div>
-<p><label>Odgłosy nocy<select id="amb"><option value="1">Las, wiatr i wilki</option><option value="0">Bez tła</option></select></label></p>
+<label class="vol">Szum lasu<output id="outF"></output><input type="range" id="volF" min="0" max="100" step="5" value="50"></label>
+<label class="vol">Wilki i sowa<output id="outW"></output><input type="range" id="volW" min="0" max="100" step="5" value="50"></label>
 <p><button id="test">Sprawdź głos</button></p><p class="note" id="msg" role="status">Zrób głośniej, wyłącz tryb cichy i połóż telefon na środku stołu. Otwierajcie oczy dopiero, gdy głos skończy mówić.</p>
 <button class="go" id="start">Zacznij noc</button><p class="note" style="margin-top:28px">Głos lektora wygenerował komputer. Odgłosy lasu, wilków i sowy: Moodist (CC0, Pixabay).</p></section>
 <section id="night" hidden><h1>Noc</h1><p id="line"></p><p class="note" id="wait"></p><button class="go" id="skip" disabled>Pomiń czas</button><button id="stop">Przerwij noc</button></section>
@@ -159,13 +161,26 @@ const show=id=>{for(const s of ['setup','night','day','end'])$(s).hidden=s!==id;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const aud=new Audio();aud.preload='auto';aud.setAttribute('playsinline','');
 // jeden odtwarzacz: odblokowany dotknięciem gra też kolejne nagrania; zwraca true, jeśli dźwięk ruszył
-const wind=new Audio();wind.loop=true;wind.preload='auto';wind.setAttribute('playsinline','');
-const blow=()=>{aud.onended=null;aud.src=SILENCE;aud.play().catch(()=>{});if($('amb').value==='1'&&self.WIND){if(!wind.src)wind.src=WIND;else wind.currentTime=0;wind.play().catch(()=>{})}};
+// tło nocy przez Web Audio, bo iPhone nie pozwala zmieniać głośności zwykłego odtwarzacza
+const loud=()=>+$('volF').value>0||+$('volW').value>0;
+const gain=v=>v<=50?v/50:1+(v-50)/50*1.5;
+let ctx=null,gF,gW,bufs=null,src=[],turn=0;
+const level=()=>{for(const [i,o] of [['volF','outF'],['volW','outW']])$(o).textContent=+$(i).value?$(i).value+'%':'wyłączone';
+  if(ctx){gF.gain.value=gain(+$('volF').value);gW.gain.value=gain(+$('volW').value)}};
+const wake=()=>{if(!ctx){const A=self.AudioContext||self.webkitAudioContext;if(!A)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    ctx=new A();gF=ctx.createGain();gW=ctx.createGain();gF.connect(ctx.destination);gW.connect(ctx.destination);level()}
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})};
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+const wind={pause(){turn++;for(const s of src)try{s.stop()}catch{}src=[]},
+  async play(){wind.pause();const me=turn;wake();if(!ctx)return;
+    try{const b=await(bufs??=Promise.all([WIND,WOLF].map(s=>new Promise((ok,no)=>ctx.decodeAudioData(bytes(s),ok,no)))));if(me!==turn)return;
+      src=b.map((x,i)=>{const s=ctx.createBufferSource();s.buffer=x;s.loop=true;s.connect(i?gW:gF);s.start();return s})}catch{bufs=null}}};
+const blow=()=>{aud.onended=null;aud.src=SILENCE;aud.play().catch(()=>{});if(loud())wind.play()};
 const say=t=>new Promise(res=>{
   let began=false,done=false;const fin=()=>{if(!done){done=true;clearTimeout(k);res(began)}};
   const k=setTimeout(fin,t.length*110+4000);
   aud.onended=fin;aud.src=CLIPS[t];aud.play().then(()=>began=true).catch(()=>{clearTimeout(k);setTimeout(fin,t.length*70)})});
-const hush=()=>{run++;aud.pause();wind.pause()};
+const hush=()=>{clearTimeout(peek);peek=0;run++;aud.pause();wind.pause()};
 const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
 const OWN='Własny zestaw',ANA='Anarchia';
 let own='WWJZIMM',drawn='';
@@ -188,18 +203,22 @@ const cards=()=>{const s=$('scen').value,n=+$('num').value,mine=s===OWN;
   $('roles').innerHTML=Object.keys(N).filter(k=>deck.includes(k)).map(k=>`<dt>${N[k]}</dt><dd>${O[k]}</dd>`).join('');save()};
 $('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,m=k==='A'?2:1;own=b.dataset.d>0?own+k.repeat(m):m>1?own.replaceAll(k,''):own.replace(k,'');cards()};
 $('redraw').onclick=()=>{drawn='';cards()};
-const save=()=>{try{localStorage.wilk=JSON.stringify([...['scen','num','gap','mins'].map(i=>$(i).value),own,drawn,$('amb').value])}catch{}};
+const save=()=>{try{localStorage.wilk=JSON.stringify([...['scen','num','gap','mins'].map(i=>$(i).value),own,drawn,'1',$('volF').value,$('volW').value])}catch{}};
 $('num').innerHTML=[3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('');$('num').value='4';
 let mem=null;try{mem=JSON.parse(localStorage.wilk)}catch{}
-if(Array.isArray(mem)){if(mem[1]>=3&&mem[1]<=10)$('num').value=mem[1];if(mem[2])$('gap').value=mem[2];if(mem[3])$('mins').value=mem[3];if(mem[4])own=mem[4];if(mem[5])drawn=mem[5];if(mem[6])$('amb').value=mem[6];
+if(Array.isArray(mem)){if(mem[1]>=3&&mem[1]<=10)$('num').value=mem[1];if(mem[2])$('gap').value=mem[2];if(mem[3])$('mins').value=mem[3];if(mem[4])own=mem[4];if(mem[5])drawn=mem[5];if(mem[6]==='0')$('volF').value=$('volW').value=0;if(mem[7])$('volF').value=mem[7];if(mem[8])$('volW').value=mem[8];
   if(S[mem[0]]||mem[0]===ANA||mem[0]===OWN){$('scen').innerHTML=`<option>${mem[0]}</option>`}}
-fill();$('num').onchange=fill;$('scen').onchange=cards;$('gap').onchange=$('mins').onchange=$('amb').onchange=save;
-$('test').onclick=async()=>{hush();const me=run;blow();$('msg').textContent='Słuchaj…';if($('amb').value==='1')await sleep(4500);if(me!==run)return;const ok=await say(V.dusk);await sleep(1500);if(me!==run)return;wind.pause();
+fill();$('num').onchange=fill;$('scen').onchange=cards;$('gap').onchange=$('mins').onchange=save;
+// podgląd głośności: przesunięcie suwaka włącza tło na kilka sekund
+let peek=0;level();
+for(const i of ['volF','volW']){$(i).oninput=()=>{level();save();if(!src.length||peek){if(!src.length)wind.play();clearTimeout(peek);peek=setTimeout(()=>{peek=0;if(!$('setup').hidden)wind.pause()},7000)}};
+  $(i).addEventListener('touchend',wake);$(i).addEventListener('click',wake)}
+$('test').onclick=async()=>{hush();const me=run;blow();$('msg').textContent='Słuchaj…';if(loud())await sleep(4500);if(me!==run)return;const ok=await say(V.dusk);await sleep(1500);if(me!==run)return;wind.pause();
   $('msg').textContent=ok?'Jeśli było słychać polski głos, możecie zaczynać.':'Głos nie ruszył. Niech jedna osoba czyta tekst z ekranu.'};
 $('start').onclick=async()=>{hush();const me=run;blow();awake();show('night');
   const step=async(t,s)=>{if(me!==run)return;$('line').textContent=t;$('wait').textContent='';await say(t);
     const end=Date.now()+s*1000;jump=false;$('skip').disabled=s<5;while(me===run&&!jump&&Date.now()<end){if(s>4)$('wait').textContent=`Czas na ruch: ${Math.ceil((end-Date.now())/1000)} s`;await sleep(100)}if(me===run)$('skip').disabled=true};
-  $('line').textContent='Zamknijcie oczy…';$('wait').textContent='';if($('amb').value==='1')await sleep(5000);
+  $('line').textContent='Zamknijcie oczy…';$('wait').textContent='';if(loud())await sleep(5000);
   for(const [t,s] of plan(deck,+$('gap').value)){if(me===run&&t===V.dawn)wind.pause();await step(t,s)}
   if(me===run)day()};
 $('skip').onclick=()=>{jump=true;$('skip').disabled=true};
@@ -215,6 +234,6 @@ $('yes').onclick=()=>ask(Q[at][1]);$('no').onclick=()=>ask(Q[at][2]);$('retry').
 const vote=async()=>{clearInterval(tick);until=0;hush();$('dnote').hidden=!deck.includes('D');ask('start');show('end');await say(V.vote)};
 $('vote').onclick=vote;
 $('again').onclick=()=>{hush();try{lock?.release()}catch{}show('setup')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('setup').hidden)awake()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('setup').hidden){awake();if(src.length)wake()}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
 }</script></body></html>
