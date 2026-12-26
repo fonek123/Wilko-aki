@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mistrz gry Wilkołaki</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wilkołaki">
+<meta name="theme-color" content="#26301c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:"Grenze";font-weight:600;font-display:swap;src:url(grenze-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+100-17F}
+@font-face{font-family:"Grenze";font-weight:600;font-display:swap;src:url(grenze-latin-600-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2010-203A,U+2212}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(alegreya-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+100-17F}
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(alegreya-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2010-203A,U+2212}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+100-17F}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(alegreya-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0-FF,U+2010-203A,U+2212}
+
+:root{color-scheme:dark;--bg:#151a12;--ink:#f6f2d8;--moon:#e9cf3a;--soft:#c5c8a8;--field:#273020}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:auto;padding:0 18px 40px}
+h1,h2{font:600 36px/1.05 Grenze,Georgia,serif;margin:0 0 12px}h2{font-size:26px;margin-top:28px}
+button,select{font:700 18px "Alegreya Sans",system-ui,sans-serif;min-height:48px;border-radius:10px;border:0;padding:8px 16px;background:var(--field);color:var(--ink);width:100%}
+button.go{background:var(--moon);color:#1b1d08;min-height:60px;font-size:21px}
+:focus-visible{outline:3px solid var(--moon);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sky{display:block;width:100%;height:210px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}
+label{display:block;color:var(--soft);font-size:16px}label select{margin-top:4px}
+#cards{list-style:none;margin:0 0 20px;padding:0}
+#cards li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #3a442f}
+#cards b{color:var(--moon)}
+p{margin:0 0 14px}.note{color:var(--soft);font-size:16px}
+#line{font:600 30px/1.25 Grenze,Georgia,serif;min-height:190px;margin:8px 0 20px}
+.step{display:grid;grid-template-columns:48px 32px 48px;align-items:center;text-align:center}.step button{padding:0;font-size:24px}
+#cards li{align-items:center;gap:12px}
+details{border-top:1px solid #3a442f;margin:0 0 20px}summary{padding:12px 0;font-weight:700;cursor:pointer;min-height:48px}dl{margin:0}dt{font-weight:700;color:var(--moon)}dd{margin:0 0 12px}
+button:disabled{opacity:.4}#q{font:600 28px/1.2 Grenze,Georgia,serif;min-height:68px}#card{background:var(--field);border-radius:12px;padding:18px;min-height:116px;font:600 26px/1.2 Grenze,Georgia,serif;display:grid;align-items:center}#allq{margin-top:24px}#qlist h3{margin:14px 0 4px;color:var(--moon);font-size:18px}#qlist ul{margin:0;padding-left:20px}#qlist li{margin-bottom:6px}
+#skip{min-height:170px;font-size:30px;margin-bottom:56px}
+#clock{font:600 100px/1 Grenze,Georgia,serif;color:var(--moon);font-variant-numeric:tabular-nums;margin:8px 0 20px}
+</style></head><body>
+<svg class="sky" viewBox="0 0 700 210" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="700" height="210" fill="#26301c"/><circle cx="350" cy="120" r="92" fill="#e9cf3a"/><path d="M290 190a92 92 0 0 0 150-90 92 92 0 0 1-150 90z" fill="#c9a928"/><g fill="#cdb02c"><circle cx="318" cy="88" r="13"/><circle cx="372" cy="70" r="7"/><circle cx="352" cy="122" r="9"/></g>
+<path d="M0 165 90 130 190 168 300 142 420 170 540 132 700 165V210H0z" fill="#1d2517"/>
+<path d="M290 210v-36h-9l31-26 31 26h-8v36zM346 210v-26h-7l25-20 25 20h-7v26zM150 210l22-70 22 70zM185 210l17-52 17 52zM470 210l24-82 24 82zM510 210l18-56 18 56zM40 210l24-76 24 76zM610 210l25-80 25 80z" fill="#10140d"/><path d="M306 176h11v12h-11zM359 188h9v10h-9z" fill="#e9cf3a"/></svg>
+<main>
+<section id="setup"><h1>Mistrz gry po polsku</h1>
+<div class="two" style="grid-template-columns:84px minmax(0,1fr)"><label>Gracze<select id="num"></select></label><label>Scenariusz<select id="scen"></select></label></div>
+<h2 id="total"></h2><p class="note" id="hint"></p><ul id="cards"></ul>
+<p id="redrawBox" hidden><button id="redraw">Losuj inne karty</button></p>
+<details><summary>Co robią te postacie</summary><dl id="roles"></dl></details>
+<p>Połóżcie obok znaczniki tych postaci. Potasujcie karty, dajcie każdemu 1 zakrytą, a 3 połóżcie zakryte na środku. Każdy ogląda swoją i odkłada ją zakrytą tak, aby wszyscy mogli jej dosięgnąć.</p>
+<div class="two"><label>Czas na ruch<select id="gap"><option value="5">5 sekund</option><option value="7">7 sekund</option><option value="10" selected>10 sekund</option><option value="15">15 sekund</option></select></label>
+<label>Dyskusja<select id="mins"><option value="3">3 minuty</option><option value="5">5 minut</option><option value="10" selected>10 minut</option></select></label></div>
+<p><label>Odgłosy nocy<select id="amb"><option value="1">Las, wiatr i wilki</option><option value="0">Bez tła</option></select></label></p>
+<p><button id="test">Sprawdź głos</button></p><p class="note" id="msg" role="status">Zrób głośniej, wyłącz tryb cichy i połóż telefon na środku stołu. Otwierajcie oczy dopiero, gdy głos skończy mówić.</p>
+<button class="go" id="start">Zacznij noc</button><p class="note" style="margin-top:28px">Głos lektora wygenerował komputer. Odgłosy lasu, wilków i sowy: Moodist (CC0, Pixabay).</p></section>
+<section id="night" hidden><h1>Noc</h1><p id="line"></p><p class="note" id="wait"></p><button class="go" id="skip" disabled>Pomiń czas</button><button id="stop">Przerwij noc</button></section>
+<section id="day" hidden><h1>Dzień</h1><div id="clock"></div><p>Dyskutujcie, kto jest Wilkołakiem. Kłamać wolno, ale nie wolno patrzeć na karty ani ich pokazywać.</p><p class="note">Myślicie, że nikt nie jest Wilkołakiem? Niech każdy zagłosuje na sąsiada po lewej. Każdy dostanie 1 głos i nikt nie zginie.</p>
+<h2>Zapytajcie się nawzajem</h2><p id="card" role="status"></p><p><button id="next">Następne pytanie</button></p>
+<div class="two"><button id="pause">Pauza</button><button id="more">Dodaj minutę</button></div><button class="go" id="vote">Głosujemy</button><details id="allq"><summary>Wszystkie pytania</summary><div id="qlist"></div></details></section>
+<section id="end" hidden><h1>Odkryjcie karty</h1><p>Ginie osoba z największą liczbą głosów, przy remisie wszyscy remisujący. Jeśli każdy ma dokładnie 1 głos, nikt nie ginie. Liczy się karta, która teraz leży przed graczem.</p>
+<p id="dnote" hidden>Sobowtórka mówi teraz, kogo naśladowała. Karta Sobowtórki liczy się jako tamta postać, także gdy trafiła do kogoś innego.</p>
+<h2>Kto wygrał?</h2><p id="q" role="status"></p><div class="two" id="yn"><button id="yes">Tak</button><button id="no">Nie</button></div>
+<p id="retryBox" hidden><button id="retry">Odpowiedz od nowa</button></p>
+<button class="go" id="again">Nowa gra</button></section>
+</main>
+<script src="clips.js"></script><script src="wind.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const N={D:'Sobowtórka',W:'Wilkołak',R:'Protegowany',A:'Mason',J:'Jasnowidzka',Z:'Złodziej',I:'Intrygantka',P:'Pijaczyna',L:'Lunatyczka',H:'Łowczy',K:'Kaletnik',M:'Mieszkaniec Wsi'};
+const MAX={W:2,A:2,M:3};
+const O={
+D:'Podgląda kartę innego gracza i przejmuje jego rolę oraz drużynę. Jasnowidzka, Złodziej, Intrygantka i Pijaczyna: robi ich ruch od razu. Wilkołak i Mason: budzi się razem z nimi. Mieszkaniec, Łowczy, Kaletnik: nic nie robi w nocy.',
+W:'Wataha. Wilkołaki poznają się nawzajem. Samotny może obejrzeć jedną kartę ze środka.',
+R:'Wataha. Widzi, kto jest Wilkołakiem, ale one nie wiedzą, kim jest on. Jeśli wśród graczy jest Wilkołak, Protegowany może zginąć, a wataha i tak wygra. Jeśli Wilkołaka nie ma, wygrywa tylko wtedy, gdy sam przeżyje, a zginie ktoś inny.',
+A:'Wieś. Masoni poznają się nawzajem. Jeśli Mason budzi się sam, druga karta leży na środku, ale nie wolno jej oglądać.',
+J:'Wieś. Ogląda kartę jednego gracza albo dwie ze środka. Niczego nie zamienia.',
+Z:'Wieś. Zamienia swoją kartę z kartą innego gracza i ogląda nową. Przechodzi do nowej drużyny, ale nie robi ruchu nowej postaci.',
+I:'Wieś. Zamienia karty dwóch innych graczy, nie oglądając ich.',
+P:'Wieś. Zamienia swoją kartę na jedną ze środka i nie wie, kim się stał.',
+L:'Wieś. Na końcu nocy sprawdza, czy nadal ma swoją kartę.',
+H:'Wieś. Śpi całą noc. Jeśli zginie, ginie też osoba, którą wskazał.',
+K:'Gra sam. Śpi całą noc i wygrywa tylko wtedy, gdy zginie.',
+M:'Wieś. Śpi całą noc i nie ma żadnych umiejętności.'};
+const S={
+'Pierwsza Noc':['dla początkujących',{3:'WWJZIM',4:'WWJZIMM',5:'WWJZIMMM'}],
+'Zew Księżyca':['łatwa',{3:'WWLZIM',4:'WWLZIMM',5:'WWLZIMMJ',6:'WWLZIMMMJ'}],
+'Samotna Noc':['łatwa',{3:'WJZIMM',4:'WJZIMMM'}],
+'Konfuzja':['średnio trudna',{3:'WWPZIL',4:'WWPZILM',5:'WWPZILMJ',6:'WWPZILMMJ',7:'WWPZILMMMJ',8:'WWPZILMMMJR',9:'WWPZILMMJRAA'}],
+'Zemsta':['średnio trudna',{4:'WWHJZPL',5:'WWHJZPLI',6:'WWHJZPLIM',7:'WWHJZPLIMM'}],
+'Tajemniczy Wspólnicy':['średnio trudna',{6:'WWRHJZIAA',7:'WWRHJZIAAM'}],
+'Godziny Rozczarowania':['średnio trudna',{4:'WWKJZPL',5:'WWKJZPLI',6:'WWKJZPLIM',7:'WWKJZPLIAA',8:'WWKJZPLIAAH',9:'WWKJZPLIAAHR',10:'WWKJZPLIAAHRM'}],
+'Sojusz o Zmierzchu':['trudna',{5:'WWAARZIL',6:'WWAARZILP',7:'WWAARZILPJ',8:'WWAARZILPJM',9:'WWAARZILPJMM',10:'WWAARZILPJMMK'}],
+'Zmora':['trudna',{8:'WWDRHJZIMAA',9:'WWDRHJZIMAAL',10:'WWDRHJZIMAALP'}],
+// autorskie, spoza instrukcji (trzeci element = opis)
+'Cicha Wieś':['dla początkujących',{3:'WWJZMM',4:'WWJZMMM',5:'WWJZMMML'},'We wsi prawie wszyscy śpią. Mało ruchów w nocy, więc każde kłamstwo słychać wyraźniej.'],
+'Bezsenna Noc':['łatwa',{3:'WWJILM',4:'WWJILMZ',5:'WWJILMMM'},'Lunatyczka nie może zasnąć, a Intrygantka miesza w kartach. Czy ktoś jeszcze jest tym, kim był wieczorem?'],
+'Krwawy Trop':['średnio trudna',{4:'WWHPIJM',5:'WWHPIJMR',6:'WWHPIJMRL',7:'WWHPIJMRLM',8:'WWHPIJMRLMK'},'Łowczy ruszył za wilkami. Jeśli zginie, zabierze kogoś ze sobą, więc uważajcie, na kogo wskazuje.'],
+'Maskarada':['trudna',{4:'WWDKJZI',5:'WWDKJZIP',6:'WWDKJZIPH',7:'WWDKJZIPHL',8:'WWDKJZIPHLR',9:'WWDKJZIPHLRM',10:'WWDKJZIPHLRMM'},'Nikt nie jest tym, za kogo się podaje. Sobowtórka kradnie role, a Kaletnik marzy, żebyście na niego zagłosowali.']};
+const V={
+dusk:'Zapada noc. Wszyscy zamykają oczy.',
+d1:'Sobowtórko, otwórz oczy i obejrzyj kartę dowolnego gracza. Przejmujesz jego rolę. Jeśli to Jasnowidzka, Złodziej, Intrygantka albo Pijaczyna, wykonaj teraz jej ruch.',
+d2:'Sobowtórko, jeśli jesteś teraz Protegowanym, nie zamykaj oczu. W przeciwnym razie zamknij oczy.',
+d3:'Wilkołaki, nie otwierając oczu, podnieście kciuki, aby Sobowtórka mogła was rozpoznać.',
+d4:'Wilkołaki, opuśćcie kciuki. Sobowtórko, zamknij oczy.',
+d5:'Sobowtórko, zamknij oczy.',
+d6:'Sobowtórko, jeśli jesteś teraz Lunatyczką, otwórz oczy i sprawdź swoją kartę.',
+dawn:'Nastał dzień. Wszyscy otwierają oczy. Zaczynajcie dyskusję.',
+minute:'Została jedna minuta.',
+vote:'Koniec dyskusji. Na trzy wszyscy wskazują jedną osobę. Raz. Dwa. Trzy!'};
+const T=[
+['W','Wilkołaki, otwórzcie oczy i poszukajcie się wzrokiem. Samotny Wilkołak może obejrzeć jedną kartę ze środka.','Wilkołaki, zamknijcie oczy.'],
+['R','Wilkołaki, nie otwierając oczu, podnieście kciuki. Protegowany, otwórz oczy i zobacz, kto jest Wilkołakiem.','Protegowany, zamknij oczy. Wilkołaki, opuśćcie kciuki.'],
+['A','Masoni, otwórzcie oczy i poszukajcie się wzrokiem.','Masoni, zamknijcie oczy.'],
+['J','Jasnowidzko, otwórz oczy. Możesz obejrzeć kartę jednego gracza albo dwie karty ze środka.','Jasnowidzko, zamknij oczy.'],
+['Z','Złodzieju, otwórz oczy. Możesz zamienić swoją kartę z kartą innego gracza i obejrzeć tę nową.','Złodzieju, zamknij oczy.'],
+['I','Intrygantko, otwórz oczy. Możesz zamienić miejscami karty dwóch innych graczy, nie oglądając ich.','Intrygantko, zamknij oczy.'],
+['P','Pijaczyno, otwórz oczy. Zamień swoją kartę na jedną z kart ze środka, nie oglądając jej.','Pijaczyno, zamknij oczy.'],
+['L','Lunatyczko, otwórz oczy i sprawdź swoją kartę.','Lunatyczko, zamknij oczy.']];
+const ASK={
+'':['Kim jesteś?','Jaką kartę dostałeś na początku?','Czy na pewno nadal masz tę samą kartę?','Czy budziłeś się w nocy?','Kogo podejrzewasz i dlaczego?','Komu tutaj ufasz najbardziej?','Kto jeszcze nie powiedział, kim jest?','Kto może potwierdzić Twoją wersję?','Czy słyszałeś w nocy jakiś ruch obok siebie?','Jesteś Wilkołakiem?','Dlaczego mamy na Ciebie nie głosować?','Na kogo zagłosujesz i co by zmieniło Twoje zdanie?','Czy dwie osoby twierdzą, że są tą samą postacią?','Które karty mogą leżeć na środku?','A jeśli wśród nas nie ma Wilkołaka?'],
+W:['Wilkołaku, chcesz się przyznać, jeśli ktoś zamienił Ci kartę?','Kto najszybciej zrzuca winę na innych?'],
+D:['Sobowtórko, czyją kartę widziałaś?','Kto przejął czyjąś rolę?'],
+R:['Czy ktoś celowo ściąga na siebie głosy?','Kto broni podejrzanego trochę za mocno?'],
+A:['Masoni, kto jest drugim Masonem?','Czy ktoś potwierdzi, że widział drugiego Masona?'],
+J:['Kto jest Jasnowidzką?','Jasnowidzko, oglądałaś kartę gracza czy dwie ze środka?','Jasnowidzko, jakie karty widziałaś?'],
+Z:['Kto jest Złodziejem?','Złodzieju, komu zabrałeś kartę?','Złodzieju, jaką postacią jesteś teraz?'],
+I:['Kto jest Intrygantką?','Intrygantko, czyje karty zamieniłaś?','Jeśli Intrygantka zamieniła karty, kto może być teraz Wilkołakiem?'],
+P:['Pijaczyno, którą kartę ze środka wziąłeś?','Czy ktoś wie, co leżało na środku, zanim Pijaczyna zabrał kartę?'],
+L:['Lunatyczko, czy nadal masz swoją kartę?','Jeśli karta Lunatyczki się zmieniła, to kto ją zamienił?'],
+H:['Kto twierdzi, że jest Łowczym?','Łowczy, na kogo wskażesz, jeśli zginiesz?'],
+K:['Czy ktoś zachowuje się tak, jakby chciał zginąć?','A jeśli głosujemy właśnie na Kaletnika?'],
+M:['Kto twierdzi, że jest zwykłym Mieszkańcem Wsi?','Mieszkańcu, dlaczego mamy Ci uwierzyć?']};
+let pool=[];
+const deal=()=>{const all=Object.keys(ASK).filter(k=>!k||deck.includes(k)).flatMap(k=>ASK[k]);for(let i=all.length-1;i;i--){const j=Math.random()*(i+1)|0;[all[i],all[j]]=[all[j],all[i]]}pool=all};
+const nextQ=()=>{if(!pool.length)deal();$('card').textContent=pool.pop()};
+const askAll=()=>{deal();nextQ();$('allq').open=false;$('qlist').innerHTML=['',...Object.keys(N)].filter(k=>!k||deck.includes(k)).map(k=>`<h3>${k?N[k]:'Do każdego'}</h3><ul>${ASK[k].map(q=>`<li>${q}</li>`).join('')}</ul>`).join('')};
+$('next').onclick=nextQ;
+// cała noc jako lista [tekst, ile sekund ciszy]
+const plan=(deck,g)=>{const has=k=>deck.includes(k),q=[[V.dusk,4]];
+  if(has('D')){q.push([V.d1,g*2]);if(has('R'))q.push([V.d2,3],[V.d3,g],[V.d4,2]);else q.push([V.d5,2])}
+  for(const [k,a,b] of T)if(has(k))q.push([a,g],[b,2]);
+  if(has('D')&&has('L'))q.push([V.d6,g],[V.d5,2]);
+  q.push([V.dawn,0]);return q};
+// test zwycięzcy z książeczki mistrza gry: pytanie = [tekst, tak, nie], wynik = tekst
+const WIN={wies:'Wygrywa wieś!',wataha:'Wygrywa wataha wilków!',both:'Wygrywają wieś i Kaletnik!',kal:'Wygrywa Kaletnik!',nikt:'Nikt nie wygrał.'};
+const Q={
+start:['Czy zginął przynajmniej jeden gracz?','hunter','anyA'],
+anyA:['Czy przynajmniej jeden gracz jest Wilkołakiem?','wataha','wies'],
+hunter:['Czy zginął Łowczy? Jeśli tak, ginie też gracz, którego wskazał.','tanner','tanner','H'],
+tanner:['Czy zginął Kaletnik?','tw','wolf','K'],
+tw:['Czy zginął przynajmniej jeden Wilkołak?','both','kal'],
+wolf:['Czy zginął przynajmniej jeden Wilkołak?','wies','minion'],
+minion:['Czy zginął Protegowany?','anyA','anyB','R'],
+anyB:['Czy przynajmniej jeden gracz jest Wilkołakiem lub Protegowanym?','wataha','nikt']};
+const skip=(k,deck)=>{while(Q[k]&&Q[k][3]&&!deck.includes(Q[k][3]))k=Q[k][2];return k};
+let run=0,jump=false,deck='',left=0,until=0,tick=0,lock=null;
+const show=id=>{for(const s of ['setup','night','day','end'])$(s).hidden=s!==id;scrollTo(0,0)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const aud=new Audio();aud.preload='auto';aud.setAttribute('playsinline','');
+// jeden odtwarzacz: odblokowany dotknięciem gra też kolejne nagrania; zwraca true, jeśli dźwięk ruszył
+const wind=new Audio();wind.loop=true;wind.preload='auto';wind.setAttribute('playsinline','');
+const blow=()=>{aud.onended=null;aud.src=SILENCE;aud.play().catch(()=>{});if($('amb').value==='1'&&self.WIND){if(!wind.src)wind.src=WIND;else wind.currentTime=0;wind.play().catch(()=>{})}};
+const say=t=>new Promise(res=>{
+  let began=false,done=false;const fin=()=>{if(!done){done=true;clearTimeout(k);res(began)}};
+  const k=setTimeout(fin,t.length*110+4000);
+  aud.onended=fin;aud.src=CLIPS[t];aud.play().then(()=>began=true).catch(()=>{clearTimeout(k);setTimeout(fin,t.length*70)})});
+const hush=()=>{run++;aud.pause();wind.pause()};
+const awake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch{}};
+const OWN='Własny zestaw',ANA='Anarchia';
+let own='WWJZIMM',drawn='';
+const draw13=n=>{const rest=[...'DRAAJZIPLHKMM'];let d;do{for(let i=rest.length-1;i;i--){const j=Math.random()*(i+1)|0;[rest[i],rest[j]]=[rest[j],rest[i]]}d=rest.slice(0,n).join('')}while(d.split('A').length===2);return 'WWM'+d};
+const count=(d,k)=>d.split(k).length-1;
+const fill=()=>{const n=$('num').value,old=$('scen').value||'Pierwsza Noc';
+  const l=Object.keys(S).filter(s=>S[s][1][n]);
+  const opt=(s,d)=>`<option value="${s}">${s}${d?` (${d})`:''}</option>`,grp=(t,o)=>o?`<optgroup label="${t}">${o}</optgroup>`:'',some=f=>l.filter(f).map(s=>opt(s,S[s][0])).join('');
+  $('scen').innerHTML=grp('Z instrukcji',some(s=>!S[s][2])+opt(ANA,'trudna, losowa'))+grp('Autorskie',some(s=>S[s][2]))+grp('Ułóż sam',opt(OWN));
+  $('scen').value=[...l,ANA,OWN].includes(old)?old:l[0]||ANA;cards()};
+const cards=()=>{const s=$('scen').value,n=+$('num').value,mine=s===OWN;
+  if(s===ANA&&drawn.length!==n+3)drawn=draw13(n);
+  deck=mine?own:s===ANA?drawn:S[s][1][n];
+  const ok=deck.length===n+3;
+  $('total').textContent=ok?`Weźcie ${deck.length} kart`:`Masz ${deck.length} z ${n+3} kart`;
+  $('hint').textContent=mine?(!ok?`Na ${n} graczy potrzeba dokładnie ${n+3} kart.`:!deck.includes('W')?'W zestawie nie ma Wilkołaka.':deck.includes('D')?'Sobowtórka jest trudna. Instrukcja radzi ją dodać dopiero, gdy dobrze znacie inne role.':deck.includes('A')&&n<8?'Masoni są bardzo silni w małej grupie. Instrukcja radzi ich dopiero powyżej 7 graczy.':deck.includes('L')&&!/[ZI]/.test(deck)?'Lunatyczka ma sens tylko ze Złodziejem lub Intrygantką.':''):
+    s===ANA?'2 Wilkołaki i 1 Mieszkaniec są zawsze, resztę wylosowała strona. Masoni wchodzą tylko parą.':S[s][2]||'';
+  $('redrawBox').hidden=s!==ANA;$('start').disabled=!ok;
+  $('cards').innerHTML=Object.keys(N).filter(k=>mine||deck.includes(k)).map(k=>`<li>${N[k]}${mine?`<span class="step"><button data-k="${k}" data-d="-1" aria-label="Mniej: ${N[k]}"${count(deck,k)?'':' disabled'}>−</button><b>${count(deck,k)}</b><button data-k="${k}" data-d="1" aria-label="Więcej: ${N[k]}"${count(deck,k)<(MAX[k]||1)?'':' disabled'}>+</button></span>`:`<b>${count(deck,k)}</b>`}</li>`).join('');
+  $('roles').innerHTML=Object.keys(N).filter(k=>deck.includes(k)).map(k=>`<dt>${N[k]}</dt><dd>${O[k]}</dd>`).join('');save()};
+$('cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,m=k==='A'?2:1;own=b.dataset.d>0?own+k.repeat(m):m>1?own.replaceAll(k,''):own.replace(k,'');cards()};
+$('redraw').onclick=()=>{drawn='';cards()};
+const save=()=>{try{localStorage.wilk=JSON.stringify([...['scen','num','gap','mins'].map(i=>$(i).value),own,drawn,$('amb').value])}catch{}};
+$('num').innerHTML=[3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('');$('num').value='4';
+let mem=null;try{mem=JSON.parse(localStorage.wilk)}catch{}
+if(Array.isArray(mem)){if(mem[1]>=3&&mem[1]<=10)$('num').value=mem[1];if(mem[2])$('gap').value=mem[2];if(mem[3])$('mins').value=mem[3];if(mem[4])own=mem[4];if(mem[5])drawn=mem[5];if(mem[6])$('amb').value=mem[6];
+  if(S[mem[0]]||mem[0]===ANA||mem[0]===OWN){$('scen').innerHTML=`<option>${mem[0]}</option>`}}
+fill();$('num').onchange=fill;$('scen').onchange=cards;$('gap').onchange=$('mins').onchange=$('amb').onchange=save;
+$('test').onclick=async()=>{hush();const me=run;blow();$('msg').textContent='Słuchaj…';if($('amb').value==='1')await sleep(4500);if(me!==run)return;const ok=await say(V.dusk);await sleep(1500);if(me!==run)return;wind.pause();
+  $('msg').textContent=ok?'Jeśli było słychać polski głos, możecie zaczynać.':'Głos nie ruszył. Niech jedna osoba czyta tekst z ekranu.'};
+$('start').onclick=async()=>{hush();const me=run;blow();awake();show('night');
+  const step=async(t,s)=>{if(me!==run)return;$('line').textContent=t;$('wait').textContent='';await say(t);
+    const end=Date.now()+s*1000;jump=false;$('skip').disabled=s<5;while(me===run&&!jump&&Date.now()<end){if(s>4)$('wait').textContent=`Czas na ruch: ${Math.ceil((end-Date.now())/1000)} s`;await sleep(100)}if(me===run)$('skip').disabled=true};
+  $('line').textContent='Zamknijcie oczy…';$('wait').textContent='';if($('amb').value==='1')await sleep(5000);
+  for(const [t,s] of plan(deck,+$('gap').value)){if(me===run&&t===V.dawn)wind.pause();await step(t,s)}
+  if(me===run)day()};
+$('skip').onclick=()=>{jump=true;$('skip').disabled=true};
+$('stop').onclick=()=>{hush();show('setup')};
+let warned=false;
+const draw=()=>{const s=Math.max(0,Math.ceil((until?until-Date.now():left)/1000));$('clock').textContent=`${s/60|0}:${String(s%60).padStart(2,'0')}`;if(s>62)warned=false;if(until&&s<=60&&s>50&&!warned){warned=true;say(V.minute)}if(until&&!s)vote()};
+const day=()=>{askAll();warned=false;show('day');until=Date.now()+$('mins').value*60000;$('pause').textContent='Pauza';clearInterval(tick);tick=setInterval(draw,250);draw()};
+$('pause').onclick=()=>{if(until){left=until-Date.now();until=0;$('pause').textContent='Wznów'}else{until=Date.now()+left;$('pause').textContent='Pauza'}draw()};
+$('more').onclick=()=>{if(until)until+=60000;else left+=60000;draw()};
+let at='start';
+const ask=k=>{at=skip(k,deck);const w=WIN[at];$('q').textContent=w||(at==='anyB'&&!deck.includes('R')?Q.anyA[0]:Q[at][0]);$('yn').hidden=!!w;$('retryBox').hidden=!w};
+$('yes').onclick=()=>ask(Q[at][1]);$('no').onclick=()=>ask(Q[at][2]);$('retry').onclick=()=>ask('start');
+const vote=async()=>{clearInterval(tick);until=0;hush();$('dnote').hidden=!deck.includes('D');ask('start');show('end');await say(V.vote)};
+$('vote').onclick=vote;
+$('again').onclick=()=>{hush();try{lock?.release()}catch{}show('setup')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('setup').hidden)awake()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
+}</script></body></html>
